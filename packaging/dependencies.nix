@@ -45,34 +45,9 @@ scope: {
       );
   };
 
-  boost193 = lib.fix (
-    self:
-    # TODO: Backport https://github.com/NixOS/nixpkgs/pull/601518 to 26.11 maybe.
-    pkgs.callPackage (pkgs.path + "/pkgs/development/libraries/boost/generic.nix") {
-      boost-build = pkgs.buildPackages.boost-build.override {
-        useBoost = self;
-      };
-      version = "1.93.0";
-      src = pkgs.applyPatches {
-        src = pkgs.fetchurl {
-          url = "https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2";
-          hash = "sha256-85ipJxw2PHprtR9Xc025Im3YqJviutZ5K6kGyeWw/rs=";
-        };
-        patches = [
-          # Fix build with musl.
-          (pkgs.fetchpatch {
-            url = "https://github.com/boostorg/serialization/commit/3e4f164ed226215bf2772a4f04a621a516d7978c.patch";
-            relative = "include";
-            hash = "sha256-p9Zn8If+ZmWqS1FyaRSv8NaclRZtcq3f9QWAYbWuqww=";
-          })
-        ];
-      };
-    }
-  );
-
   # TODO Hack until https://github.com/NixOS/nixpkgs/issues/45462 is fixed.
   boost =
-    (scope.boost193.override {
+    (pkgs.boost193.override {
       extraB2Args = [
         "--with-container"
         "--with-context"
